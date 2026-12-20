@@ -173,13 +173,11 @@ textarea.field-input { min-height: 52px; line-height: 1.4; }
   print-color-adjust: exact;
 }
 
-/* Sembunyikan sisa elemen foto (kalau masih ada di HTML lama) */
 .a4-photo-wrap,
 .a4-photo-placeholder {
   display: none !important;
 }
 
-/* Judul BIODATA — lebih besar karena tanpa foto */
 .a4-title {
   text-align: center;
   font-size: 22pt;
@@ -191,7 +189,6 @@ textarea.field-input { min-height: 52px; line-height: 1.4; }
   line-height: 1.1;
 }
 
-/* Tabel 28 field — font besar & lega */
 .a4-table {
   width: 100%;
   border-collapse: collapse;
@@ -237,45 +234,82 @@ textarea.field-input { min-height: 52px; line-height: 1.4; }
 .muted { color: var(--wa-muted); font-size: 13px; }
 
 /* ============================================================
-   PRINT — A4 portrait, hanya dokumen yang tercetak
+   PRINT — REVISI: paksa 1 halaman A4, tidak ada halaman ke-2
    ============================================================ */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
+  /* 1. Kunci html/body ke 1 halaman A4. overflow: hidden mencegah
+        konten "tak terlihat" (visibility: hidden) memicu halaman baru. */
   html, body {
-    background: #ffffff !important;
-    padding: 0 !important;
     margin: 0 !important;
-    width: 210mm;
-    height: 297mm;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    display: block !important;
   }
 
-  /* Sembunyikan semua, tampilkan hanya A4 */
-  body * { visibility: hidden; }
-  .a4-page, .a4-page * { visibility: visible; }
+  /* 2. Hilangkan elemen UI non-A4 dari layout (bukan sekadar hidden). */
+  .app-header,
+  .bottom-bar,
+  #pageTitle {
+    display: none !important;
+  }
 
+  /* 3. Wrapper .page & .a4-wrapper jangan menyumbang tinggi. */
+  .page {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .a4-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+
+  /* 4. Sembunyikan semua elemen, lalu tampilkan hanya A4 & isinya. */
+  body * { visibility: hidden; }
+  #a4Page,
+  #a4Page *,
+  .a4-page,
+  .a4-page * {
+    visibility: visible;
+  }
+
+  /* 5. Tempatkan A4 tepat di origin halaman, ukuran pas 1 lembar. */
+  #a4Page,
   .a4-page {
-    position: absolute;
-    top: 0; left: 0;
-    margin: 0;
-    padding: 10mm 12mm;
-    width: 210mm;
-    height: 297mm;
-    box-shadow: none;
-    border: none;
-    border-radius: 0;
-    overflow: hidden;
-    page-break-after: avoid;
-    page-break-inside: avoid;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+    padding: 10mm 12mm !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  /* Pastikan tabel tidak pecah halaman */
-  .a4-table { page-break-inside: avoid; }
-  .a4-table tr { page-break-inside: avoid; }
-
-  /* Set ukuran kertas */
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
+  /* 6. Cegah tabel memecah halaman. */
+  .a4-table { page-break-inside: avoid !important; }
+  .a4-table tr { page-break-inside: avoid !important; }
 }
